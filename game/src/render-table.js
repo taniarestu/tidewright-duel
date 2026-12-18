@@ -63,7 +63,7 @@ function laneHtml(state, laneIndex, ui) {
   const locked = state.lanes[laneIndex].locked;
   const leading = playerPower > rivalPower ? 'lane-leading' : rivalPower > playerPower ? 'lane-losing' : '';
   return `<section class="lane ${leading}${ui.hoverLane === laneIndex ? ' lane-hover' : ''}"
-      data-lane="${laneIndex}" style="transform:rotate(${lane.tilt}deg)"
+      data-lane="${laneIndex}" style="transform:rotate(${(lane.tilt * 0.55).toFixed(2)}deg)"
       title="${LANE_LORE[lane.id]}"
       aria-label="${lane.name} lane, your power ${playerPower}, rival power ${rivalPower}">
     <header class="lane-head">
@@ -93,8 +93,8 @@ function playerHandHtml(state, ui) {
     const card = cardOf(inst);
     const selected = state.selectedUid === inst.uid;
     const counterLane = state.forecast.findIndex((f) => countersForecast(card.suit, f));
-    const rot = selected ? 0 : (i - mid) * 5;
-    const lift = selected ? -30 : Math.abs(i - mid) * 6;
+    const rot = selected ? 0 : (i - mid) * 3.5;
+    const lift = selected ? -30 : Math.abs(i - mid) * 4;
     return `<div class="hand-slot${selected ? ' hand-slot-selected' : ''}"
         style="transform:rotate(${rot}deg) translateY(${lift}px);z-index:${selected ? 30 : i}">
       ${cardHtml(card, {
@@ -137,6 +137,7 @@ export function tableHtml(state, ui = {}) {
     <main class="lanes">
       ${LANES.map((_lane, i) => laneHtml(state, i, ui)).join('')}
     </main>
+    <div class="log-line" aria-live="polite">${state.log[0] || ''}</div>
 
     ${banner ? `<div class="round-banner" role="status">${banner}</div>` : ''}
     ${ui.floatText ? `<div class="float-number float-damage float-static">${ui.floatText}</div>` : ''}
@@ -156,7 +157,6 @@ export function tableHtml(state, ui = {}) {
         ${counterLegendHtml()}
       </div>
     </footer>
-    <div class="log-line" aria-live="polite">${state.log[0] || ''}</div>
   </div>`;
 }
 

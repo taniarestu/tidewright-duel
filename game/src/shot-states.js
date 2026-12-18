@@ -49,15 +49,27 @@ export function coverState(seed = 7) {
   // Restore a believable five-card rival hand of backs.
   giveHand(state, 'rival', ['e04', 'w03', 's07', 'g05', 'e07']);
 
-  // Player commitments: two Wave cards trigger Tide Sync.
+  // Player commitments: every lane contested, then two Wave cards
+  // trigger Tide Sync onto the weakest lane (Market, 3 -> 5 vs 5).
   state.player.tide = 9;
-  place(state, 'player', 'player-shot-w03-0', 0); // Moonlit Wake 5 vs Stone forecast
-  place(state, 'player', 'player-shot-s06-3', 2); // Tidepool Oracle 2 (draws)
-  giveHand(state, 'player', ['w07', 'e05', 'g04', 'w05', 's03']);
-  place(state, 'player', 'player-shot-w07-0', 0); // Undertow 6, second Wave -> Sync
-  giveHand(state, 'player', ['w05', 'e05', 'g04', 's03', 'e01']);
+  giveHand(state, 'player', ['w03', 's06', 'e01', 'w07', 'w05']);
+  place(state, 'player', 'player-shot-w03-0', 0); // Moonlit Wake 5, Harbour
+  place(state, 'player', 'player-shot-s06-1', 2); // Tidepool Oracle 2+2 counter, Lighthouse
+  place(state, 'player', 'player-shot-e01-2', 1); // Coal Sprite 3, Market (burns rival)
+  place(state, 'player', 'player-shot-w07-3', 0); // Undertow 6, second Wave -> Sync
+  giveHand(state, 'player', ['w05', 'e05', 'g04', 's03', 'e03']);
   state.player.tide = 5;
   state.player.tideMax = 6;
+  // Restore the advertised life totals (Coal Sprite's burn already told
+  // its story) and settle the table: no snap-in animation mid-shot.
+  state.player.life = 23;
+  state.rival.life = 18;
+  for (const lane of state.lanes) {
+    for (const side of ['player', 'rival']) {
+      for (const placed of lane[side]) placed.fresh = false;
+    }
+  }
+  state.log = ['Tide Sync! Two Wave cards shore up the Market.'];
 
   // The lifted card: Ninth Wave (9) counters the Ember forecast at Market.
   state.selectedUid = 'player-shot-w05-0';

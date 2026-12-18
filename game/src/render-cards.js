@@ -39,10 +39,10 @@ export function cardHtml(card, opts = {}) {
       role="button" aria-label="${card.name}, ${suit.name} ${card.value}, costs ${card.cost} Tide. ${card.text}">
     <header class="card-top">
       <span class="card-value">${shownValue}</span>
-      <span class="card-suit">${suitIcon(card.suit, size === 'hand' ? 40 : 30)}</span>
+      ${size === 'hand' ? `<span class="card-suit">${suitIcon(card.suit, 26)}</span>` : ''}
       ${tidePips(card.cost)}
     </header>
-    <div class="card-art art-${card.suit}" aria-hidden="true">${suitIcon(card.suit, size === 'hand' ? 62 : 34)}</div>
+    <div class="card-art art-${card.suit}" aria-hidden="true">${suitIcon(card.suit, size === 'hand' ? 52 : 34)}</div>
     <h3 class="card-name">${card.name}</h3>
     <p class="card-text">${card.text}</p>
     <footer class="card-foot"><span>${suit.name.toUpperCase()}</span>${bonus}</footer>
@@ -74,7 +74,7 @@ export function forecastTokenHtml(suitId, opts = {}) {
       style="--suit:${suit.color};--suit-deep:${suit.deep}"
       title="Forecast: the rival plans ${suit.name} here">
     <span class="forecast-label">FORECAST</span>
-    ${suitIcon(suitId, 34)}
+    ${suitIcon(suitId, 28)}
     <span class="forecast-name">${suit.name.toUpperCase()}</span>
     ${opts.targeted ? '<span class="forecast-arrow" aria-hidden="true">&#8592; +2 COUNTER</span>' : ''}
   </div>`;
