@@ -12,6 +12,7 @@ import { SoundSynth } from './sound-synth.js';
 import { floatNumber, shakeTable, confettiBurst } from './damage-numbers.js';
 import { SHOT_BUILDERS } from './shot-states.js';
 import { tauntFor } from './harbour-lore.js';
+import { helpOverlayHtml } from './help-overlay.js';
 
 const stage = document.getElementById('stage');
 const sound = new SoundSynth();
@@ -55,7 +56,8 @@ function render() {
   else if (state.phase === 'lost') html = lossHtml(state);
   else html = tableHtml(state, ui);
   stage.innerHTML = html +
-    `<button class="mute-chip" id="mute-chip">${sound.muted ? 'SOUND OFF (M)' : 'SOUND ON (M)'}</button>`;
+    `<button class="mute-chip" id="mute-chip">${sound.muted ? 'SOUND OFF (M)' : 'SOUND ON (M)'}</button>` +
+    (ui.helpOpen ? helpOverlayHtml() : '');
   wireEvents();
   if (state && state.phase === 'won' && !ui.confettiDone) {
     ui.confettiDone = true;
@@ -81,6 +83,12 @@ function wireEvents() {
   });
   const mute = document.getElementById('mute-chip');
   if (mute) mute.addEventListener('click', toggleMute);
+  const helpClose = document.getElementById('help-close');
+  if (helpClose) helpClose.addEventListener('click', () => { ui.helpOpen = false; render(); });
+  const backdrop = document.getElementById('help-backdrop');
+  if (backdrop) backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) { ui.helpOpen = false; render(); }
+  });
 
   document.querySelectorAll('.player-hand .card-hand').forEach((el) => {
     el.addEventListener('click', () => selectCard(el.dataset.uid));
@@ -225,6 +233,8 @@ function finishRound() {
 document.addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
   if (key === 'm') { toggleMute(); return; }
+  if (key === 'h') { ui.helpOpen = !ui.helpOpen; render(); return; }
+  if (ui.helpOpen && key === 'escape') { ui.helpOpen = false; render(); return; }
   if (!state || state.phase === 'title') {
     if (key === 'enter' || key === ' ') { sound.unlock(); startDuel(); }
     return;
